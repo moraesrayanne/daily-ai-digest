@@ -6,7 +6,7 @@ import sys
 import json
 import re
 import requests
-import google.generativeai as genai
+from google import genai
 
 
 def get_pr_files(token, repo, pr_number):
@@ -88,7 +88,7 @@ def build_annotated_diff(files):
     return '\n\n'.join(parts), file_changed_lines
 
 
-def analyze_with_gemini(diff_text, model):
+def analyze_with_gemini(diff_text, client):
     prompt = f"""You are a senior software engineer performing a code review.
 
 Lines added to the codebase are prefixed with `+[LN]` where N is the actual line number in the new file version.
@@ -119,7 +119,11 @@ Required JSON format:
 Diff to review:
 {diff_text}"""
 
-    return model.generate_content(prompt).text
+    response = client.models.generate_content(
+        model='gemini-1.5-flash',
+        contents=prompt,
+    )
+    return response.text
 
 
 def parse_gemini_response(raw):
@@ -209,11 +213,10 @@ def main():
         diff_text = diff_text[:28_000] + '\n\n[... diff truncated ...]'
         print('Diff truncated to fit model context window.')
 
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-2.0-flash')
+    client = genai.Client(api_key=api_key)
 
     print('Sending diff to Gemini...')
-    raw = analyze_with_gemini(diff_text, model)
+    raw = analyze_with_gemini(diff_text, client)
     preview = raw[:400] + '...' if len(raw) > 400 else raw
     print(f'Gemini response preview:\n{preview}')
 
