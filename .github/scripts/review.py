@@ -5,6 +5,8 @@ import os
 import sys
 import json
 import re
+import time
+import random
 import requests
 from google import genai
 
@@ -88,6 +90,10 @@ def build_annotated_diff(files):
     return '\n\n'.join(parts), file_changed_lines
 
 
+_TRANSIENT_CODES = ('503', '429', 'UNAVAILABLE', 'RESOURCE_EXHAUSTED')
+_MAX_RETRIES = 4
+
+
 def analyze_with_gemini(diff_text, client):
     prompt = f"""You are a senior software engineer performing a code review.
 
@@ -119,11 +125,27 @@ Required JSON format:
 Diff to review:
 {diff_text}"""
 
-    response = client.models.generate_content(
-        model='gemini-2.5-flash',
-        contents=prompt,
-    )
-    return response.text
+    for attempt in range(_MAX_RETRIES):
+        try:
+            response = client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=prompt,
+            )
+            return response.text
+        except Exception as exc:
+            error_str = str(exc)
+            is_transient = any(code in error_str for code in _TRANSIENT_CODES)
+
+            if not is_transient or attempt == _MAX_RETRIES - 1:
+                raise
+
+            # Exponential backoff: 5s, 10s, 20s, 40s + random jitter up to 2s
+            wait = (2 ** attempt) * 5 + random.uniform(0, 2)
+            print(
+                f'Gemini transient error (attempt {attempt + 1}/{_MAX_RETRIES}), '
+                f'retrying in {wait:.1f}s...\n  {error_str[:120]}'
+            )
+            time.sleep(wait)
 
 
 def parse_gemini_response(raw):
