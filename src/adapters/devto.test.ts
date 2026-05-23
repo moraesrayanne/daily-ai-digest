@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { vi, type MockedObject } from 'vitest';
 import { fetchArticles } from './devto';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+vi.mock('axios');
+const mockedAxios = axios as MockedObject<typeof axios>;
 
 const mockItem = {
   id: 1,
@@ -14,7 +15,7 @@ const mockItem = {
 };
 
 describe('devto adapter', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('maps API response to Article[]', async () => {
     mockedAxios.get.mockResolvedValue({ data: [mockItem] });

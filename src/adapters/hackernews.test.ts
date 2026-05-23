@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { vi, type MockedObject } from 'vitest';
 import { fetchArticles } from './hackernews';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+vi.mock('axios');
+const mockedAxios = axios as MockedObject<typeof axios>;
 
 const aiStory = {
   id: 1,
@@ -23,7 +24,7 @@ const nonAiStory = {
 };
 
 describe('hackernews adapter', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('filters to AI stories only', async () => {
     mockedAxios.get

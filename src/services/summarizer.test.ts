@@ -1,10 +1,11 @@
+import { vi, type MockedFunction } from 'vitest';
 import { summarizeAll } from './summarizer';
 import { getLLMProvider, _resetProviderForTest } from '../llm/factory';
 import { RankedArticle } from '../types';
 
-jest.mock('../llm/factory');
+vi.mock('../llm/factory');
 
-const mockSummarize = jest.fn();
+const mockSummarize = vi.fn();
 
 const makeArticle = (id: string): RankedArticle => ({
   id,
@@ -18,12 +19,14 @@ const makeArticle = (id: string): RankedArticle => ({
 });
 
 beforeEach(() => {
-  (getLLMProvider as jest.Mock).mockReturnValue({ summarize: mockSummarize });
+  (getLLMProvider as MockedFunction<typeof getLLMProvider>).mockReturnValue({
+    summarize: mockSummarize,
+  });
   mockSummarize.mockResolvedValue({ title: 'Título PT', summary: 'Resumo gerado pelo Gemini.' });
 });
 
 afterEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   _resetProviderForTest();
 });
 
