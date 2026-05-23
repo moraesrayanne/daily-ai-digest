@@ -25,34 +25,15 @@ def get_pr_files(token, repo, pr_number):
     return resp.json()
 
 
-def parse_changed_lines(patch):
-    """Return set of line numbers (new file) that were added by this patch."""
-    changed = set()
-    if not patch:
-        return changed
-    new_line = 0
-    for line in patch.split('\n'):
-        hunk = re.match(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@', line)
-        if hunk:
-            new_line = int(hunk.group(1))
-            continue
-        if line.startswith(('+++', '---')):
-            continue
-        if line.startswith('+'):
-            changed.add(new_line)
-            new_line += 1
-        elif line.startswith('-'):
-            pass
-        else:
-            new_line += 1
-    return changed
-
 
 def build_annotated_diff(files):
     """
     Build a single diff string where each added line is prefixed with [LN]
     so Gemini can reference exact line numbers.
     Returns (diff_text, {filename: set_of_changed_line_numbers}).
+
+    Changed lines are collected during the same pass that produces the
+    annotations, so both are guaranteed to be consistent.
     """
     parts = []
     file_changed_lines = {}
@@ -63,9 +44,8 @@ def build_annotated_diff(files):
         if not patch:
             continue
 
-        file_changed_lines[filename] = parse_changed_lines(patch)
-
         annotated = [f'--- a/{filename}', f'+++ b/{filename}']
+        changed = set()
         new_line = 0
 
         for line in patch.split('\n'):
@@ -78,6 +58,7 @@ def build_annotated_diff(files):
                 continue
             if line.startswith('+'):
                 annotated.append(f'+[L{new_line}]{line[1:]}')
+                changed.add(new_line)
                 new_line += 1
             elif line.startswith('-'):
                 annotated.append(line)
@@ -85,6 +66,7 @@ def build_annotated_diff(files):
                 annotated.append(line)
                 new_line += 1
 
+        file_changed_lines[filename] = changed
         parts.append('\n'.join(annotated))
 
     return '\n\n'.join(parts), file_changed_lines
