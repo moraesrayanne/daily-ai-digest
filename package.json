@@ -12,7 +12,7 @@
     "digest": "npm --workspace=api run digest",
     "test": "npm --workspace=api run test && npm --workspace=web run test",
     "test:ci": "npm --workspace=api run test:ci && npm --workspace=web run test:ci",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "lint-staged": {
     "api/src/**/*.ts": [
