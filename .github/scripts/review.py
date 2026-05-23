@@ -99,18 +99,24 @@ def analyze_with_gemini(diff_text, client):
 
 Lines added to the codebase are prefixed with `+[LN]` where N is the actual line number in the new file version.
 
-Focus exclusively on:
-- **bug**: logic errors, null dereferences, off-by-one, wrong conditions
-- **security**: injection risks, hardcoded secrets, insecure operations, data exposure
-- **performance**: O(n²) algorithms, N+1 queries, unnecessary allocations, blocking calls
-- **standards**: poor naming, missing error handling, dangerous anti-patterns
+You may only flag issues in these four categories:
+- **bug**: a concrete logic error that will cause incorrect behavior — not a theoretical edge case
+- **security**: a clear vulnerability (injection, hardcoded secret, data exposure) — not a hypothetical risk
+- **performance**: a measurable problem (O(n²) loop, N+1 query) — not a premature optimization concern
+- **standards**: a dangerous anti-pattern that will cause real problems — not a style preference
+
+High bar for inclusion — only flag an issue if ALL of the following are true:
+1. You are certain the problem exists in the code as written, not in a possible future scenario
+2. The impact is concrete and significant, not speculative
+3. You can point to the exact line where the fix must happen
+4. A senior engineer would block the PR over this in a real code review
 
 Rules:
 - Return ONLY a valid JSON array — no markdown, no prose outside the JSON
-- Maximum 5 items total
+- Maximum 3 items total — prefer fewer, higher-confidence findings over a long list
 - Only reference lines that appear as `+[LN]` in the diff
-- Skip minor style nits — real problems only
-- If there are no significant issues, return: []
+- When in doubt, leave it out — returning [] is correct and expected for clean diffs
+- Do NOT flag: missing tracebacks, vague "might fail" scenarios, style preferences, or things that are arguably intentional
 
 Required JSON format:
 [
@@ -118,7 +124,7 @@ Required JSON format:
     "file": "relative/path/to/file.ext",
     "line": <integer from the [LN] annotation>,
     "category": "bug|security|performance|standards",
-    "comment": "<concise, actionable single sentence>"
+    "comment": "<concise, actionable single sentence describing exactly what is wrong and why>"
   }}
 ]
 
