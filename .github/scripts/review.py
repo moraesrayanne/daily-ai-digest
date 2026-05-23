@@ -98,7 +98,7 @@ Rules:
 - Maximum 3 items total — prefer fewer, higher-confidence findings over a long list
 - Only reference lines that appear as `+[LN]` in the diff
 - When in doubt, leave it out — returning [] is correct and expected for clean diffs
-- Do NOT flag: missing tracebacks, vague "might fail" scenarios, style preferences, or things that are arguably intentional
+- Do NOT flag: missing tracebacks, vague "might fail" scenarios, style preferences, things that are arguably intentional, or inaccuracies in comments/docstrings unless the mismatch actively causes a runtime bug
 
 Required JSON format:
 [
