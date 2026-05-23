@@ -1,16 +1,17 @@
+import { vi } from 'vitest';
 import { getSentUrls, saveDigest, _resetClientForTest } from './supabase';
 import { SummarizedArticle } from '../types';
 
-const mockSelect = jest.fn();
-const mockGte = jest.fn();
-const mockUpsert = jest.fn();
-const mockInsert = jest.fn();
-const mockDelete = jest.fn();
-const mockEq = jest.fn();
-const mockFrom = jest.fn();
+const mockSelect = vi.fn();
+const mockGte = vi.fn();
+const mockUpsert = vi.fn();
+const mockInsert = vi.fn();
+const mockDelete = vi.fn();
+const mockEq = vi.fn();
+const mockFrom = vi.fn();
 
-jest.mock('@supabase/supabase-js', () => ({
-  createClient: jest.fn(() => ({ from: mockFrom })),
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: vi.fn(() => ({ from: mockFrom })),
 }));
 
 const makeArticle = (id: string): SummarizedArticle => ({
@@ -36,11 +37,14 @@ describe('getSentUrls', () => {
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_KEY;
     _resetClientForTest();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('returns list of URLs from articles table', async () => {
-    mockGte.mockResolvedValueOnce({ data: [{ url: 'https://a.com' }, { url: 'https://b.com' }], error: null });
+    mockGte.mockResolvedValueOnce({
+      data: [{ url: 'https://a.com' }, { url: 'https://b.com' }],
+      error: null,
+    });
     mockSelect.mockReturnValue({ gte: mockGte });
     mockFrom.mockReturnValue({ select: mockSelect });
 
@@ -84,25 +88,23 @@ describe('saveDigest', () => {
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_KEY;
     _resetClientForTest();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('upserts articles, digest, and join rows without error', async () => {
     const articleUpsertChain = {
-      select: jest.fn().mockResolvedValue({
+      select: vi.fn().mockResolvedValue({
         data: [{ id: 'uuid-1', url: 'https://example.com/1' }],
         error: null,
       }),
     };
     const digestUpsertChain = {
-      select: jest.fn().mockReturnValue({
-        single: jest.fn().mockResolvedValue({ data: { id: 'digest-uuid' }, error: null }),
+      select: vi.fn().mockReturnValue({
+        single: vi.fn().mockResolvedValue({ data: { id: 'digest-uuid' }, error: null }),
       }),
     };
 
-    mockUpsert
-      .mockReturnValueOnce(articleUpsertChain)
-      .mockReturnValueOnce(digestUpsertChain);
+    mockUpsert.mockReturnValueOnce(articleUpsertChain).mockReturnValueOnce(digestUpsertChain);
 
     mockFrom.mockReturnValue({ upsert: mockUpsert, delete: mockDelete, insert: mockInsert });
 
@@ -114,7 +116,7 @@ describe('saveDigest', () => {
 
   it('throws when article upsert fails', async () => {
     const articleUpsertChain = {
-      select: jest.fn().mockResolvedValue({ data: null, error: new Error('article error') }),
+      select: vi.fn().mockResolvedValue({ data: null, error: new Error('article error') }),
     };
     mockUpsert.mockReturnValueOnce(articleUpsertChain);
     mockFrom.mockReturnValue({ upsert: mockUpsert, delete: mockDelete, insert: mockInsert });

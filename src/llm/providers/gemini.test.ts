@@ -1,14 +1,21 @@
+import { vi } from 'vitest';
 import { GeminiProvider } from './gemini';
 import { Article } from '../../types';
 
-jest.mock('@google/generative-ai', () => ({
-  GoogleGenerativeAI: jest.fn().mockImplementation(() => ({
-    getGenerativeModel: jest.fn().mockReturnValue({
-      generateContent: jest.fn().mockResolvedValue({
-        response: { text: () => '{"title":"Título PT","summary":"Resumo gerado pelo Gemini."}' },
-      }),
-    }),
-  })),
+const { mockGenerateContent, MockGoogleGenerativeAI } = vi.hoisted(() => {
+  const mockGenerateContent = vi.fn().mockResolvedValue({
+    response: { text: () => '{"title":"Título PT","summary":"Resumo gerado pelo Gemini."}' },
+  });
+  const MockGoogleGenerativeAI = vi.fn(function () {
+    return {
+      getGenerativeModel: vi.fn().mockReturnValue({ generateContent: mockGenerateContent }),
+    };
+  });
+  return { mockGenerateContent, MockGoogleGenerativeAI };
+});
+
+vi.mock('@google/generative-ai', () => ({
+  GoogleGenerativeAI: MockGoogleGenerativeAI,
 }));
 
 const makeArticle = (id: string): Article => ({
@@ -30,7 +37,7 @@ describe('GeminiProvider', () => {
 
   afterEach(() => {
     process.env = OLD_ENV;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('returns parsed SummaryResult on success', async () => {
@@ -56,12 +63,7 @@ describe('GeminiProvider', () => {
   });
 
   it('falls back when Gemini throws a non-retryable error', async () => {
-    const { GoogleGenerativeAI } = jest.requireMock('@google/generative-ai');
-    GoogleGenerativeAI.mockImplementationOnce(() => ({
-      getGenerativeModel: jest.fn().mockReturnValue({
-        generateContent: jest.fn().mockRejectedValue(new Error('API error')),
-      }),
-    }));
+    mockGenerateContent.mockRejectedValueOnce(new Error('API error'));
     const provider = new GeminiProvider();
     const result = await provider.summarize(makeArticle('4'));
     expect(result.summary).toContain('Resumo indisponível');
@@ -75,14 +77,9 @@ describe('GeminiProvider', () => {
   });
 
   it('handles invalid JSON response with text fallback', async () => {
-    const { GoogleGenerativeAI } = jest.requireMock('@google/generative-ai');
-    GoogleGenerativeAI.mockImplementationOnce(() => ({
-      getGenerativeModel: jest.fn().mockReturnValue({
-        generateContent: jest.fn().mockResolvedValue({
-          response: { text: () => 'Not valid JSON at all' },
-        }),
-      }),
-    }));
+    mockGenerateContent.mockResolvedValueOnce({
+      response: { text: () => 'Not valid JSON at all' },
+    });
     const provider = new GeminiProvider();
     const result = await provider.summarize(makeArticle('6'));
     expect(result.summary).toBe('Not valid JSON at all');

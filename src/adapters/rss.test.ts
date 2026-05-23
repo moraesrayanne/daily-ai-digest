@@ -1,12 +1,13 @@
 import axios from 'axios';
+import { vi, type MockedObject } from 'vitest';
 import { fetchArticles } from './rss';
 
-jest.mock('axios');
-jest.mock('../../config/sources.json', () => ({
-  rssFeeds: [{ name: 'TestFeed', url: 'https://example.com/rss' }],
+vi.mock('axios');
+vi.mock('../../config/sources.json', () => ({
+  default: { rssFeeds: [{ name: 'TestFeed', url: 'https://example.com/rss' }] },
 }));
 
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+const mockedAxios = axios as MockedObject<typeof axios>;
 
 const RSS_XML = `<?xml version="1.0"?>
 <rss version="2.0">
@@ -34,7 +35,7 @@ const ATOM_XML = `<?xml version="1.0"?>
 </feed>`;
 
 describe('rss adapter', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('parses RSS 2.0 feed and returns articles', async () => {
     mockedAxios.get.mockResolvedValue({ data: RSS_XML });

@@ -1,14 +1,15 @@
 import axios from 'axios';
+import { vi, type MockedObject } from 'vitest';
 import { fetchArticles } from './anthropic';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+vi.mock('axios');
+const mockedAxios = axios as MockedObject<typeof axios>;
 
 const makeHtml = (links: { path: string; title: string }[]) =>
   links.map(({ path, title }) => `<a href="${path}"><h2>${title}</h2></a>`).join('\n');
 
 describe('anthropic adapter', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('extracts articles from h2 titles', async () => {
     const html = makeHtml([
