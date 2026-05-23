@@ -23,7 +23,7 @@ export async function fetchArticles(): Promise<Article[]> {
       timeout: 10_000,
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; Daily-AI-Digest/1.0)',
-        'Accept': 'text/html',
+        Accept: 'text/html',
       },
     });
 

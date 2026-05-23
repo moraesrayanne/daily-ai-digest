@@ -17,10 +17,10 @@ function recencyScore(publishedAt: Date, now: Date): number {
 function relevanceScore(title: string, source: string): number {
   let score = 0;
   if (PREMIUM_SOURCES.has(source)) score += rankingConfig.premiumSourceBonus;
-  if (TIER1.test(title))           score += rankingConfig.tiers.tier1.score;
-  if (TIER2.test(title))           score += rankingConfig.tiers.tier2.score;
-  if (TIER3.test(title))           score += rankingConfig.tiers.tier3.score;
-  if (LOW_VALUE.test(title))       score += rankingConfig.tiers.lowValue.penalty;
+  if (TIER1.test(title)) score += rankingConfig.tiers.tier1.score;
+  if (TIER2.test(title)) score += rankingConfig.tiers.tier2.score;
+  if (TIER3.test(title)) score += rankingConfig.tiers.tier3.score;
+  if (LOW_VALUE.test(title)) score += rankingConfig.tiers.lowValue.penalty;
   return Math.max(0, Math.min(score, 1.0));
 }
 

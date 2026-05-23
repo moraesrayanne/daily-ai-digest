@@ -3,7 +3,8 @@ import { Article } from '../types';
 import { withErrorBoundary } from '../lib/error-boundary';
 
 const BASE = 'https://hacker-news.firebaseio.com/v0';
-const AI_KEYWORDS = /\b(AI|LLM|GPT|ML|neural|machine.learning|deep.learning|model|agent|claude|openai|gemini|mistral|llama|grok|deepseek|qwen|phi|transformer|diffusion|benchmark|inference|fine.tun|alignment|chip|nvidia|anthropic|deepmind|autonomous|robot|multimodal|vision|language.model|open.source|weights)\b/i;
+const AI_KEYWORDS =
+  /\b(AI|LLM|GPT|ML|neural|machine.learning|deep.learning|model|agent|claude|openai|gemini|mistral|llama|grok|deepseek|qwen|phi|transformer|diffusion|benchmark|inference|fine.tun|alignment|chip|nvidia|anthropic|deepmind|autonomous|robot|multimodal|vision|language.model|open.source|weights)\b/i;
 
 interface HNStory {
   id: number;

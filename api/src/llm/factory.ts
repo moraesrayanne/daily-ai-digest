@@ -14,7 +14,9 @@ export function getLLMProvider(): LLMProvider {
   const factory = providers[active];
 
   if (!factory) {
-    throw new Error(`[llm/factory] Unknown LLM provider: "${active}". Available: ${Object.keys(providers).join(', ')}.`);
+    throw new Error(
+      `[llm/factory] Unknown LLM provider: "${active}". Available: ${Object.keys(providers).join(', ')}.`
+    );
   }
 
   instance = factory();
