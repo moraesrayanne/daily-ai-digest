@@ -25,10 +25,7 @@ describe('deduplicate', () => {
   });
 
   it('returns all articles when no duplicates', () => {
-    const articles = [
-      makeArticle('1', 'https://a.com'),
-      makeArticle('2', 'https://b.com'),
-    ];
+    const articles = [makeArticle('1', 'https://a.com'), makeArticle('2', 'https://b.com')];
     expect(deduplicate(articles)).toHaveLength(2);
   });
 
@@ -39,20 +36,14 @@ describe('deduplicate', () => {
 
 describe('deduplicateWithHistory', () => {
   it('filters out URLs present in history', () => {
-    const articles = [
-      makeArticle('1', 'https://a.com'),
-      makeArticle('2', 'https://b.com'),
-    ];
+    const articles = [makeArticle('1', 'https://a.com'), makeArticle('2', 'https://b.com')];
     const result = deduplicateWithHistory(articles, ['https://a.com']);
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('2');
   });
 
   it('also deduplicates within the batch', () => {
-    const articles = [
-      makeArticle('1', 'https://c.com'),
-      makeArticle('2', 'https://c.com'),
-    ];
+    const articles = [makeArticle('1', 'https://c.com'), makeArticle('2', 'https://c.com')];
     const result = deduplicateWithHistory(articles, []);
     expect(result).toHaveLength(1);
   });

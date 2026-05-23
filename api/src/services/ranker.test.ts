@@ -45,13 +45,21 @@ describe('rank', () => {
   });
 
   it('gives recency 1.0 for articles <12h old', () => {
-    const recent = makeArticle({ id: 'r', publishedAt: new Date(now.getTime() - 6 * 3600 * 1000), title: '' });
+    const recent = makeArticle({
+      id: 'r',
+      publishedAt: new Date(now.getTime() - 6 * 3600 * 1000),
+      title: '',
+    });
     const result = rank([recent], now);
     expect(result[0].score).toBeGreaterThan(0.25);
   });
 
   it('gives recency 0 for articles >24h old', () => {
-    const old = makeArticle({ id: 'o', publishedAt: new Date(now.getTime() - 25 * 3600 * 1000), title: '' });
+    const old = makeArticle({
+      id: 'o',
+      publishedAt: new Date(now.getTime() - 25 * 3600 * 1000),
+      title: '',
+    });
     const result = rank([old], now);
     expect(result[0].score).toBe(0);
   });

@@ -1,9 +1,6 @@
 import { warn } from './logger';
 
-export async function withErrorBoundary<T>(
-  name: string,
-  fn: () => Promise<T[]>
-): Promise<T[]> {
+export async function withErrorBoundary<T>(name: string, fn: () => Promise<T[]>): Promise<T[]> {
   try {
     return await fn();
   } catch (err) {

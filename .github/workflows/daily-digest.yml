@@ -23,7 +23,7 @@ jobs:
         run: npm ci
 
       - name: Run digest
-        run: npm run digest
+        run: npm --workspace=api run digest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}

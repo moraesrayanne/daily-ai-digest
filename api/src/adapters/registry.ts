@@ -7,10 +7,10 @@ import { fetchArticles as fetchAnthropic } from './anthropic';
 export type AdapterFn = () => Promise<Article[]>;
 
 const registry: Record<string, AdapterFn> = {
-  devto:      fetchDevTo,
+  devto: fetchDevTo,
   hackernews: fetchHackerNews,
-  rss:        fetchRSS,
-  anthropic:  fetchAnthropic,
+  rss: fetchRSS,
+  anthropic: fetchAnthropic,
 };
 
 export function getAdapter(name: string): AdapterFn | undefined {

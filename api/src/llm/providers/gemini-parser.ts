@@ -7,7 +7,9 @@ export function parseResponse(text: string, article: Article): SummaryResult {
     try {
       const parsed = JSON.parse(matches[i][0]);
       if (parsed.title && parsed.summary) return parsed;
-    } catch { continue; }
+    } catch {
+      continue;
+    }
   }
   try {
     const json = text.match(/\{[\s\S]*\}/)?.[0];
@@ -15,7 +17,9 @@ export function parseResponse(text: string, article: Article): SummaryResult {
       const parsed = JSON.parse(json);
       if (parsed.title && parsed.summary) return parsed;
     }
-  } catch { /* fallback below */ }
+  } catch {
+    /* fallback below */
+  }
   return { title: article.title, summary: text.trim() };
 }
 

@@ -31,8 +31,12 @@ export class GeminiProvider implements LLMProvider {
 
     try {
       return await withRetry(
-        () => model.generateContent(buildPrompt(article))
-          .then((r: { response: { text: () => string } }) => parseResponse(r.response.text().trim(), article)),
+        () =>
+          model
+            .generateContent(buildPrompt(article))
+            .then((r: { response: { text: () => string } }) =>
+              parseResponse(r.response.text().trim(), article)
+            ),
         {
           maxAttempts: MAX_RETRIES,
           delayMs: 60_000,
@@ -48,7 +52,10 @@ export class GeminiProvider implements LLMProvider {
           onRetry: (err, attempt) => {
             const status = (err as any)?.status;
             const wait = status === 503 ? 10_000 : this.retryDelayMs(err);
-            warn('summarizer', `${status} error — waiting ${Math.round(wait / 1000)}s (attempt ${attempt}/${MAX_RETRIES})`);
+            warn(
+              'summarizer',
+              `${status} error — waiting ${Math.round(wait / 1000)}s (attempt ${attempt}/${MAX_RETRIES})`
+            );
             return wait;
           },
         }
@@ -61,9 +68,10 @@ export class GeminiProvider implements LLMProvider {
   }
 
   private isDaily429(err: unknown): boolean {
-    const violations: any[] = (err as any)?.errorDetails?.find(
-      (d: any) => d['@type'] === 'type.googleapis.com/google.rpc.QuotaFailure'
-    )?.violations ?? [];
+    const violations: any[] =
+      (err as any)?.errorDetails?.find(
+        (d: any) => d['@type'] === 'type.googleapis.com/google.rpc.QuotaFailure'
+      )?.violations ?? [];
     return violations.some((v) => String(v.quotaId ?? '').includes('PerDay'));
   }
 
