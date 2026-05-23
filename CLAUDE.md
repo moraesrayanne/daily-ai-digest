@@ -3,7 +3,7 @@
 ## Git Workflow
 
 - **Never push directly to `main`.**
-- For every change requested by the user: create a branch, commit, and open a PR.
+- For every change requested by the user: create a branch from main, commit, and open a PR.
 - Branch naming: `<type>/<short-description>` (e.g. `feat/skip-summarize-dryrun`, `fix/env-validation`, `chore/update-deps`)
 - Types mirror Conventional Commits: `feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `ci`
 - Wait for the user to review and merge the PR before moving on.
@@ -23,6 +23,7 @@
 - No verbose body unless the change is non-obvious
 
 Examples:
+
 ```
 feat(pipeline): add dry-run mode via SKIP_SUMMARIZE flag
 fix(env): skip validation when SKIP_SUMMARIZE is true
