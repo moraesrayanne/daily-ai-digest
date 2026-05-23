@@ -81,24 +81,23 @@ def analyze_with_gemini(diff_text, client):
 
 Lines added to the codebase are prefixed with `+[LN]` where N is the actual line number in the new file version.
 
-You may only flag issues in these four categories:
-- **bug**: a concrete logic error that will cause incorrect behavior — not a theoretical edge case
-- **security**: a clear vulnerability (injection, hardcoded secret, data exposure) — not a hypothetical risk
-- **performance**: a measurable problem (O(n²) loop, N+1 query) — not a premature optimization concern
-- **standards**: a dangerous anti-pattern that will cause real problems — not a style preference
+You may only flag issues in these categories:
+- **bug**: a logic error that provably produces wrong output for a specific, describable input — NOT "might fail", "could cause", "potentially incorrect"
+- **security**: an exploitable vulnerability present in the code as written (injection, hardcoded secret, data exposure) — NOT a hypothetical future risk
+- **performance**: a measurable bottleneck (O(n²) loop over large data, N+1 query) — NOT a premature optimization
+- **standards**: an anti-pattern that will cause a real operational problem — NOT a style preference or missing nice-to-have
 
-High bar for inclusion — only flag an issue if ALL of the following are true:
-1. You are certain the problem exists in the code as written, not in a possible future scenario
-2. The impact is concrete and significant, not speculative
-3. You can point to the exact line where the fix must happen
-4. A senior engineer would block the PR over this in a real code review
+Before flagging a bug, mentally run the code:
+- Identify the exact input that triggers the wrong behavior
+- Trace the execution path to the incorrect output
+- If you cannot do this concretely, it is NOT a bug — do not flag it
 
 Rules:
 - Return ONLY a valid JSON array — no markdown, no prose outside the JSON
-- Maximum 3 items total — prefer fewer, higher-confidence findings over a long list
+- Maximum 3 items — if uncertain between findings, pick the most confident one and drop the rest
 - Only reference lines that appear as `+[LN]` in the diff
-- When in doubt, leave it out — returning [] is correct and expected for clean diffs
-- Do NOT flag: missing tracebacks, vague "might fail" scenarios, style preferences, things that are arguably intentional, or inaccuracies in comments/docstrings unless the mismatch actively causes a runtime bug
+- Returning [] is the correct and expected response for clean or low-risk diffs
+- NEVER flag: "might", "could", "potentially", "if X happens", speculative scenarios, missing error verbosity, docstring inaccuracies, style, or things that are arguably intentional design
 
 Required JSON format:
 [
@@ -106,7 +105,7 @@ Required JSON format:
     "file": "relative/path/to/file.ext",
     "line": <integer from the [LN] annotation>,
     "category": "bug|security|performance|standards",
-    "comment": "<concise, actionable single sentence describing exactly what is wrong and why>"
+    "comment": "<one sentence: what is wrong, what input triggers it, what goes wrong>"
   }}
 ]
 
