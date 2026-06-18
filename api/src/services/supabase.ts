@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import ws from 'ws';
 import { SummarizedArticle } from '../types';
 
 let _client: SupabaseClient | null = null;
@@ -9,7 +10,8 @@ function getClient(): SupabaseClient {
   const key = process.env.SUPABASE_KEY;
   if (!url) throw new Error('SUPABASE_URL is not set');
   if (!key) throw new Error('SUPABASE_KEY is not set');
-  _client = createClient(url, key);
+  // ws is needed on Node.js < 22 which lacks native WebSocket support
+  _client = createClient(url, key, { realtime: { transport: ws as never } });
   return _client;
 }
 
