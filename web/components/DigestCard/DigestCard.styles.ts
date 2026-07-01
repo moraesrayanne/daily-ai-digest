@@ -5,6 +5,7 @@ import styled from 'styled-components';
 export const Article = styled.article<{ $hovered: boolean; $delay: number }>`
   padding: 28px 0;
   border-bottom: 1px solid var(--border);
+  scroll-margin-top: 116px;
   cursor: pointer;
   animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: ${(p) => p.$delay}ms;

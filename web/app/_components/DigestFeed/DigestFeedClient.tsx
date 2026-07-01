@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { DigestCard } from '@/components/DigestCard';
+import { DateRail } from '../DateRail/DateRail';
+import { ScrollTopButton } from '../ScrollTopButton/ScrollTopButton';
 import { DigestListItem, DigestTitleItem } from '@/types/digest';
 import { SOURCE_COLORS, SOURCE_LABELS, DEFAULT_SOURCE_COLOR } from '@/styles/tokens';
 import {
@@ -52,6 +54,8 @@ export function DigestFeedClient({ digests }: { digests: DigestListItem[] }) {
 
   return (
     <div>
+      {!isFiltering && <DateRail digests={digests} />}
+
       <FiltersBar>
         <SearchWrapper>
           <SearchIcon>
@@ -138,6 +142,8 @@ export function DigestFeedClient({ digests }: { digests: DigestListItem[] }) {
           })}
         </div>
       )}
+
+      <ScrollTopButton />
     </div>
   );
 }
