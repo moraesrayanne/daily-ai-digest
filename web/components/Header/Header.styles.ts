@@ -79,6 +79,10 @@ export const StatusDot = styled.div`
   box-shadow: 0 0 0 2px #dcfce7;
   animation: pulse 2.5s infinite;
   flex-shrink: 0;
+
+  [data-dark='1'] & {
+    box-shadow: 0 0 0 2px #14532d;
+  }
 `;
 
 export const StatusRow = styled.div`
@@ -96,4 +100,31 @@ export const StatusText = styled.span`
   color: var(--text-muted);
   font-weight: 500;
   white-space: nowrap;
+`;
+
+export const Right = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+export const ThemeButton = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
 `;
