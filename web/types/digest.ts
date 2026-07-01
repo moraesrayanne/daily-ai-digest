@@ -1,3 +1,8 @@
+export interface DigestTitleItem {
+  title: string;
+  source: string;
+}
+
 export interface DigestListItem {
   date: string;
   dateFormatted: string;
@@ -5,7 +10,7 @@ export interface DigestListItem {
   sentAt: string;
   isToday: boolean;
   articleCount: number;
-  titles: string[];
+  titles: DigestTitleItem[];
 }
 
 export interface ArticleDetail {

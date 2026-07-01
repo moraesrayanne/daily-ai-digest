@@ -1,15 +1,7 @@
 'use client';
 
-import { SOURCE_COLORS, DEFAULT_SOURCE_COLOR } from '@/styles/tokens';
+import { SOURCE_COLORS, DEFAULT_SOURCE_COLOR, SOURCE_LABELS } from '@/styles/tokens';
 import { Pill, Dot } from './SourcePill.styles';
-
-const SOURCE_LABELS: Record<string, string> = {
-  arxiv:      'arXiv',
-  hn:         'Hacker News',
-  devto:      'dev.to',
-  techcrunch: 'TechCrunch',
-  mit:        'MIT Tech Review',
-};
 
 export function SourcePill({ source }: { source: string }) {
   const colors = SOURCE_COLORS[source] ?? DEFAULT_SOURCE_COLOR;

@@ -1,4 +1,4 @@
-import { DigestListItem, DigestDetail, ArticleDetail } from '@/types/digest';
+import { DigestListItem, DigestDetail, ArticleDetail, DigestTitleItem } from '@/types/digest';
 import { getSupabase } from '@/lib/supabase';
 import {
   formatDateLong,
@@ -35,14 +35,17 @@ export async function getDigests(): Promise<DigestListItem[]> {
     digests.map(async (digest) => {
       const { data: articleRows } = await supabase
         .from('digest_articles')
-        .select('position, articles(title, translated_title)')
+        .select('position, articles(title, translated_title, source)')
         .eq('digest_id', digest.id)
         .order('position', { ascending: true })
         .limit(10);
 
-      const titles = (articleRows ?? [])
-        .map((row: any) => row.articles?.translated_title ?? row.articles?.title ?? '')
-        .filter(Boolean) as string[];
+      const titles: DigestTitleItem[] = (articleRows ?? [])
+        .map((row: any) => ({
+          title: row.articles?.translated_title ?? row.articles?.title ?? '',
+          source: row.articles?.source ?? 'hn',
+        }))
+        .filter((item: DigestTitleItem) => Boolean(item.title));
 
       return {
         date: digest.date,

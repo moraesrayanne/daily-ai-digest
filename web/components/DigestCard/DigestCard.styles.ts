@@ -111,6 +111,13 @@ export const TitleText = styled.span`
   text-overflow: ellipsis;
 `;
 
+export const Mark = styled.mark`
+  background: var(--accent-light);
+  color: var(--text-primary);
+  border-radius: 3px;
+  padding: 0 2px;
+`;
+
 export const MoreText = styled.span`
   font-size: 12px;
   color: var(--text-muted);
